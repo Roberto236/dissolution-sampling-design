@@ -1,8 +1,19 @@
 # Dissolution sampling design
 
-How much can the early part of a curve tell us about its plateau? This numerical study fits a two-rate release curve to simulated observations. Four replicate series cover the first ten minutes. A separate synthetic trial continues to 150 minutes.
+The simulated curve levels off at 91% release. Using only the first ten minutes of data, the model estimates 100%.
 
-## Run the example
+The two [simulated trials](dissolution_design/data/trials.csv) use the same release curve and four vessels each. One trial stops at ten minutes. The other runs to 150 minutes.
+
+| Last sample | Fitted plateau | Nominal 95% profile interval |
+| --- | ---: | ---: |
+| 10 min | 1.000 | 0.476 to 1.000 |
+| 150 min | 0.882 | 0.864 to 0.904 |
+
+The early fit hits the upper bound. The profile in `results/plateau_profile.png` shows why a lower plateau still fits the data once we adjust the two rates and the fraction released by the faster process. The usual likelihood cutoff is approximate near the bound.
+
+## Choosing four more sample times
+
+Starting from the early fit, the greedy search picks 150 minutes first, then 40, 55 and 15. At each step it takes the time that gives the largest determinant of the information matrix for the two-rate model. Checking all 1,001 four-time schedules gives the same set for this fit.
 
 ```sh
 python -m pip install -e .
@@ -10,20 +21,10 @@ python run_study.py --out results
 python -m unittest discover -v
 ```
 
-Python 3.9 or later is required. The installed command is `dissolution-sampling-design`. Run `python make_trials.py --seed 463 --output sample.csv` to reproduce the [input](dissolution_design/data/trials.csv). The example uses independent Gaussian errors with standard deviation 0.018.
+`results/summary.json` compares the schedules with a fixed reference. `results/curves.png` shows the fitted curves and pointwise bootstrap bands. Use `--bootstrap 0` to skip resampling.
 
-## Read the comparison
+To reproduce the observations, run `python make_trials.py --seed 463 --output sample.csv`. The simulation adds independent Gaussian errors with standard deviation 0.018.
 
-The model combines two exponential curves with a shared plateau. Ordering the rates by a positive gap keeps their labels fixed. The optimizer tries four initial values and uses analytic derivatives. The profile calculation fixes the plateau in turn and refits the other three parameters.
+For a Gaussian process approach to comparing dissolution curves, see [Pourmohamad, Oliva Avilés and Richardson (2022)](https://doi.org/10.1111/rssc.12535).
 
-- `curves.png` shows the observations, fitted curves, generating curve and pointwise bootstrap bands. Use `--bootstrap 0` to skip resampling.
-- `plateau_profile.png` and the two profile CSVs show how strongly the data constrain the plateau. The nominal 95% cutoff is approximate near a parameter bound.
-- `summary.json` records parameter estimates, scaled singular values, accepted plateau intervals and the proposed additional times.
-
-The schedule uses the **early fit** as its nominal curve. The generating parameters appear in the plot for comparison only. The program compares greedy selection, direct enumeration of all 1,001 four-time schedules and a fixed reference schedule. For the bundled data both search methods choose 15, 40, 55 and 150 minutes. D-efficiency compares determinants of local information matrices on the fourth-root scale. These results describe this synthetic example and depend on the nominal fit.
-
-## Further work
-
-How much does the schedule change across plausible points along the early plateau profile? Compare a design optimized at one point with a design that guards against the worst case across that profile. The [design module](dissolution_design/design.py) exposes the information matrix and the two search methods.
-
-Background reading includes the work of Pourmohamad, Oliva Avilés and Richardson (JRSS C, 2022). The [MIT license](LICENSE) covers the code.
+Python 3.9+ · Installed command `dissolution-sampling-design` · [MIT license](LICENSE)

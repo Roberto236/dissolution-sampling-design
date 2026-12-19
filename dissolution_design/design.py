@@ -26,7 +26,7 @@ def log_volume(info):
 
 
 def add_times(baseline, candidates, nominal, budget=4, vessels=4, *, method="greedy"):
-    """Compare greedy selection with exhaustive enumeration on small candidate sets."""
+    """Return the extra sample times and the information matrix for the full schedule."""
     available = sorted(set(map(float, candidates)) - set(map(float, baseline)))
     if not 0 <= budget <= len(available):
         raise ValueError("budget must fit the number of unused candidate times")

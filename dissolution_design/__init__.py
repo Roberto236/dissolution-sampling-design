@@ -1,4 +1,4 @@
-"""Compare sampling schedules for a simulated two-rate release curve using profile likelihood and information matrices."""
+"""Two-rate dissolution curves, plateau profiles and D-optimal sampling times."""
 
 from .design import add_times, information, log_volume
 from .inference import fit_curve, profile_plateau
