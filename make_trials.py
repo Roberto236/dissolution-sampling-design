@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from kinetics import EARLY_TIMES, OBS_SD, TRUTH, release
+from dissolution_design.kinetics import EARLY_TIMES, OBS_SD, TRUTH, release
 
 
 def generate(destination, seed):
@@ -21,14 +21,17 @@ def generate(destination, seed):
             for vessel in range(1, 5):
                 observations = release(times, TRUTH) + rng.normal(0, OBS_SD, times.size)
                 writer.writerows(
-                    (case, vessel, t, f"{y:.7f}", OBS_SD)
-                    for t, y in zip(times, observations)
+                    (case, vessel, t, f"{y:.7f}", OBS_SD) for t, y in zip(times, observations)
                 )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=463)
-    parser.add_argument("--output", type=Path, default=Path("data/trials.csv"))
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path(__file__).resolve().parent / "dissolution_design/data/trials.csv",
+    )
     args = parser.parse_args()
     generate(args.output, args.seed)

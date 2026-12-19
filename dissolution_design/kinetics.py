@@ -23,9 +23,11 @@ def jacobian(time, theta):
     slow_left = np.exp(-slow * time)
     fast_left = np.exp(-(slow + gap) * time)
     remaining = (1 - fraction) * slow_left + fraction * fast_left
-    return np.column_stack([
-        1 - remaining,
-        plateau * (slow_left - fast_left),
-        plateau * time * remaining,
-        plateau * fraction * time * fast_left,
-    ])
+    return np.column_stack(
+        [
+            1 - remaining,
+            plateau * (slow_left - fast_left),
+            plateau * time * remaining,
+            plateau * fraction * time * fast_left,
+        ]
+    )

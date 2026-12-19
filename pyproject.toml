@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=66"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dissolution-sampling-design"
+version = "0.1.0"
+description = "Compare sampling schedules for a simulated two-rate release curve using profile likelihood and information matrices."
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.9"
+dynamic = ["dependencies"]
+
+[project.scripts]
+dissolution-sampling-design = "dissolution_design.cli:main"
+
+[tool.setuptools]
+packages = ["dissolution_design"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+dissolution_design = ["data/*.csv"]
+
+[tool.ruff]
+line-length = 100

@@ -4,7 +4,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from scipy.stats import chi2
 
-from kinetics import LOWER, SCALE, UPPER, jacobian, release
+from .kinetics import LOWER, SCALE, UPPER, jacobian, release
 
 
 @dataclass(frozen=True)
@@ -13,12 +13,14 @@ class Fit:
     rss: float
 
 
-STARTS = np.array([
-    [0.85, 0.30, 0.02, 0.17],
-    [0.65, 0.55, 0.03, 0.07],
-    [0.95, 0.75, 0.005, 0.30],
-    [0.55, 0.15, 0.07, 0.50],
-])
+STARTS = np.array(
+    [
+        [0.85, 0.30, 0.02, 0.17],
+        [0.65, 0.55, 0.03, 0.07],
+        [0.95, 0.75, 0.005, 0.30],
+        [0.55, 0.15, 0.07, 0.50],
+    ]
+)
 
 
 def fit_curve(time, observed, sigma, fixed_plateau=None, initial=None):
@@ -41,9 +43,14 @@ def fit_curve(time, observed, sigma, fixed_plateau=None, initial=None):
     runs = []
     for start in starts:
         result = least_squares(
-            residual, start[free], jac=gradient,
-            bounds=(LOWER[free], UPPER[free]), x_scale=SCALE[free], max_nfev=800,
-            ftol=1e-10, xtol=1e-10,
+            residual,
+            start[free],
+            jac=gradient,
+            bounds=(LOWER[free], UPPER[free]),
+            x_scale=SCALE[free],
+            max_nfev=800,
+            ftol=1e-10,
+            xtol=1e-10,
         )
         if result.success:
             runs.append(result)
